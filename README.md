@@ -58,6 +58,6 @@ Implemente `applyOnce({tenantId, eventId}, event)` con una restricción única y
 
 ## Alertas de saldo
 
-Solicite al administrador la inscripción de una dirección pública y un destino autorizado para cada tipo de aviso. En una alerta verificada, `balance.low` indica saldo disponible inferior al umbral y `balance.recovered` indica recuperación. Los campos network, asset (ALGO) y address identifican la cuenta. Use BigInt para round, available y threshold, enviados como cadenas decimales. Los importes están en microALGO.
+Solicite al administrador la inscripción de una dirección pública y un destino autorizado para cada tipo de aviso. En una alerta verificada, `balance.low` indica saldo disponible inferior al umbral y `balance.recovered` indica recuperación. Los campos `network`, `asset` (`ALGO` o el ID numérico entero de un ASA) y `address` identifican la cuenta; en ASAs se incluye también `decimals` (`0..19`). Use `BigInt` para `round`, `available` y `threshold`, enviados como cadenas decimales enteras (en `microALGO` o unidades base del ASA, sin redondeo en punto flotante).
 
 Por ejemplo, con threshold igual a "1000000", available igual a "999999" corresponde a saldo bajo. Una lectura de "1000000" recupera esa cuenta. Deduzca el estado más reciente por ronda, ya que un reintento puede llegar después de la recuperación. La ausencia de avisos no garantiza que el nodo esté disponible.

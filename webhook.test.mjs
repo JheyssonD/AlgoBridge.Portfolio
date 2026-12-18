@@ -42,3 +42,26 @@ test('accepts signed balance transitions without rounding microALGO', () => {
     assert.equal(event.type, type);
   }
 });
+
+test('accepts signed ASA balance transitions in base units and rejects invalid asset metadata', () => {
+  for (const type of ['balance.low', 'balance.recovered']) {
+    const bytes = Buffer.from(JSON.stringify({
+      type,
+      eventId: 'example',
+      tenantId: 'demo',
+      asset: '31566704',
+      decimals: 6,
+      threshold: '1000000',
+      available: '18446744073709551615',
+      round: '42',
+    }));
+    const event = verifyWebhook(bytes, headers('current', 0, bytes), keys, 'demo');
+    assert.equal(event.asset, '31566704');
+    assert.equal(event.decimals, 6);
+    assert.equal(BigInt(event.available), 18446744073709551615n);
+  }
+  for (const bad of [{ asset: '0' }, { asset: 'USDC' }, { asset: '31566704', decimals: 20 }, { asset: '31566704', decimals: 1.5 }]) {
+    const bytes = Buffer.from(JSON.stringify({ type: 'balance.low', eventId: 'example', tenantId: 'demo', ...bad }));
+    assert.throws(() => verifyWebhook(bytes, headers('current', 0, bytes), keys, 'demo'));
+  }
+});

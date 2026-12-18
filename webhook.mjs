@@ -27,6 +27,19 @@ export function verifyWebhook(raw, headers, keys, tenantId, now = Date.now()) {
       !['confirmed', 'expired', 'balance.low', 'balance.recovered'].includes(event.type)) {
     throw new Error('Unexpected event');
   }
+  if (event.type.startsWith('balance.')) {
+    const validAsset =
+      event.asset === 'ALGO' ||
+      (typeof event.asset === 'string' &&
+        /^[1-9][0-9]{0,19}$/.test(event.asset) &&
+        BigInt(event.asset) <= 18446744073709551615n);
+    const validDecimals =
+      event.decimals === undefined ||
+      (Number.isInteger(event.decimals) && event.decimals >= 0 && event.decimals <= 19);
+    if (!validAsset || !validDecimals) {
+      throw new Error('Unexpected event');
+    }
+  }
   return event;
 }
 
