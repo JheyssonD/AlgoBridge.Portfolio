@@ -33,3 +33,11 @@ En el perfil B, las preparaciones de contrato y swap incluyen operationId y txId
 Después de firmar y transmitir fuera de la API, comunique un identificador esperado mediante `POST /api/v1/bridge/operations/{id}/track` con el cuerpo `{"txId":"<identificador esperado>"}`. Consulte después `GET /api/v1/bridge/operations/{id}` con su credencial. Un estado SUBMITTED todavía requiere confirmación. Si la red no responde, repita la consulta sin volver a transmitir.
 
 Para probar una consulta de solo lectura, configure BRIDGE_OPERATION_ID y BRIDGE_DEMO_KEY además de BRIDGE_URL. Use una instancia de confianza con HTTPS o el entorno local.
+
+## Recepción de webhooks
+
+Ejecute `node --test webhook.test.mjs` sin conexión. En su servidor, limite el cuerpo a 64 KiB antes de leerlo. Pase a `receiveWebhook(raw, headers, keys, tenantId, applyOnce)` los bytes originales como Buffer y las cabeceras de Node en minúsculas. Determine la organización desde su configuración. Use un Map por organización con identificadores de clave y valores Buffer de 32 bytes decodificados desde hexadecimal. Durante la rotación admita ambas claves y luego retire la anterior.
+
+El receptor verifica Webhook-Signature (v1=hex) mediante HMAC-SHA256 sobre el prefijo UTF-8 `v1.<Webhook-Key-Id>.<Webhook-Timestamp>.<Webhook-Id>.` seguido del cuerpo original. La ventana es de ±300 segundos Unix. Se aceptan eventos confirmed y expired.
+
+Implemente `applyOnce({tenantId, eventId}, event)` con una restricción única y el efecto en la misma transacción. Un reenvío conserva el identificador. Devuelva el 204 resultante también ante duplicados. Rechace entradas inválidas y devuelva 5xx ante fallos temporales de persistencia.

@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomBytes, createHmac } from 'node:crypto';
+import { receiveWebhook, verifyWebhook } from './webhook.mjs';
+
+const keys = new Map([['previous', randomBytes(32)], ['current', randomBytes(32)]]);
+const raw = Buffer.from('{"type":"confirmed", "eventId":"example", "tenantId":"demo"}');
+function headers(id, age = 0) {
+  const ts = String(Math.floor(Date.now() / 1000) - age);
+  const mac = createHmac('sha256', keys.get(id)).update('v1.' + id + '.' + ts + '.example.').update(raw).digest('hex');
+  return { 'webhook-id':'example', 'webhook-key-id':id, 'webhook-timestamp':ts, 'webhook-signature':'v1=' + mac };
+}
+test('rejects altered bytes, timestamps, event IDs and tenant mismatches', () => {
+  const h = headers('current');
+  assert.throws(() => verifyWebhook(Buffer.concat([raw, Buffer.from(' ')]), h, keys, 'demo'));
+  for (const age of [301, -302]) assert.throws(() => verifyWebhook(raw, headers('current', age), keys, 'demo'));
+  assert.throws(() => verifyWebhook(raw, {...h,'webhook-id':'other'}, keys, 'demo'));
+  assert.throws(() => verifyWebhook(raw, h, keys, 'other'));
+});
+test('accepts overlapping keys and rejects a retired key', () => {
+  const active = new Map(keys);
+  for (const id of keys.keys()) verifyWebhook(raw, headers(id), active, 'demo');
+  active.delete('previous');
+  assert.throws(() => verifyWebhook(raw, headers('previous'), active, 'demo'));
+});
+test('acknowledges repeated deliveries with one business effect', async () => {
+  const seen = new Set();
+  let effects = 0;
+  const apply = ({tenantId,eventId}) => {
+    const id = JSON.stringify([tenantId,eventId]);
+    if (!seen.has(id)) { seen.add(id); effects++; }
+  };
+  for (const id of keys.keys()) assert.equal(await receiveWebhook(raw, headers(id), keys, 'demo', apply), 204);
+  assert.equal(effects, 1);
+});
