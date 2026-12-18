@@ -1,8 +1,10 @@
-# AlgoBridge · Evaluación desde el cliente
+# AlgoBridge · Evaluación y Demostración de la API
 
-**Evaluación privada.** Consulte la [licencia de evaluación limitada](LICENSE.md). Se requiere autorización escrita previa. No redistribuya este kit.
+> **Demo interactiva en línea (GitHub Pages):** [Abrir demostración interactiva de AlgoBridge](https://jheyssond.github.io/AlgoBridge.Portfolio/demo.html)
 
-Abra [la demostración interactiva](demo.html) en un navegador para recorrer ocho capturas de resultados sin conexión. Use las flechas o Reproducir. Los datos provienen de LocalNet y las dos últimas vistas muestran pruebas con un nodo simulado y receptor HTTPS. No se consultan servicios externos desde la demostración.
+**Kit de evaluación y portafolio técnico.** Consulte la [licencia de evaluación limitada](LICENSE.md). El servidor privado (`AlgoBridge`) y el núcleo de negocio (`AlgoBridge.Core.Business`) se mantienen en repositorios privados; este repositorio expone el contrato OpenAPI, la demostración navegable, el cliente verificador de caja negra y el receptor HMAC-SHA256 de webhooks.
+
+Abra [la demostración interactiva](demo.html) en un navegador (o directamente en GitHub Pages) para recorrer ocho vistas de resultados verificados en LocalNet y pruebas aisladas de resiliencia y receptor HTTPS. Use las flechas o **Reproducir**. No se consultan servicios externos desde la demostración.
 
 ## Pruebas contra una instancia
 
