@@ -5,9 +5,9 @@ import { receiveWebhook, verifyWebhook } from './webhook.mjs';
 
 const keys = new Map([['previous', randomBytes(32)], ['current', randomBytes(32)]]);
 const raw = Buffer.from('{"type":"confirmed", "eventId":"example", "tenantId":"demo"}');
-function headers(id, age = 0) {
+function headers(id, age = 0, bytes = raw) {
   const ts = String(Math.floor(Date.now() / 1000) - age);
-  const mac = createHmac('sha256', keys.get(id)).update('v1.' + id + '.' + ts + '.example.').update(raw).digest('hex');
+  const mac = createHmac('sha256', keys.get(id)).update('v1.' + id + '.' + ts + '.example.').update(bytes).digest('hex');
   return { 'webhook-id':'example', 'webhook-key-id':id, 'webhook-timestamp':ts, 'webhook-signature':'v1=' + mac };
 }
 test('rejects altered bytes, timestamps, event IDs and tenant mismatches', () => {
@@ -32,4 +32,13 @@ test('acknowledges repeated deliveries with one business effect', async () => {
   };
   for (const id of keys.keys()) assert.equal(await receiveWebhook(raw, headers(id), keys, 'demo', apply), 204);
   assert.equal(effects, 1);
+});
+
+test('accepts signed balance transitions without rounding microALGO', () => {
+  for (const type of ['balance.low', 'balance.recovered']) {
+    const bytes = Buffer.from(JSON.stringify({ type, eventId:'example', tenantId:'demo', asset:'ALGO', available:'9007199254740993' }));
+    const event = verifyWebhook(bytes, headers('current', 0, bytes), keys, 'demo');
+    assert.equal(BigInt(event.available), 9007199254740993n);
+    assert.equal(event.type, type);
+  }
 });

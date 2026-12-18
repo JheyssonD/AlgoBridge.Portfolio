@@ -24,7 +24,7 @@ export function verifyWebhook(raw, headers, keys, tenantId, now = Date.now()) {
   }
   const event = JSON.parse(raw.toString('utf8'));
   if (!id || event.eventId !== id || event.tenantId !== tenantId ||
-      !['confirmed', 'expired'].includes(event.type)) {
+      !['confirmed', 'expired', 'balance.low', 'balance.recovered'].includes(event.type)) {
     throw new Error('Unexpected event');
   }
   return event;
