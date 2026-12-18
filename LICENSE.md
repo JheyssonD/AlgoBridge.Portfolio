@@ -12,7 +12,7 @@ La tenencia de una copia, el acceso a un repositorio o la identificación de un 
 
 Se concede un permiso gratuito, temporal, no exclusivo, intransferible y sin facultad de sublicenciar para evaluar internamente las capacidades técnicas del proyecto, incluso en un proceso de selección profesional. Su duración es de **30 días naturales** desde la fecha de inicio acordada, salvo plazo distinto pactado por escrito. No se renueva automáticamente.
 
-El permiso cubre únicamente README.md, demo.html, openapi.json, verify.mjs, webhook.mjs y webhook.test.mjs de la revisión autorizada. Las personas habilitadas podrán guardar las copias locales estrictamente necesarias, leer el código del cliente, abrir la demostración, ejecutar las pruebas, configurar variables de entorno y consultar los endpoints de demostración expresamente habilitados. Podrán comunicar sus conclusiones internamente a los evaluadores autorizados sin reproducir el material.
+El permiso cubre únicamente README.md, demo.html, openapi.json, verify.mjs, webhook.mjs, webhook.test.mjs, assets/demo-app.mjs, assets/demo.css, el manifiesto fixtures/SHA256SUMS y los cinco ejemplos JSON que enumera, en la revisión autorizada. Las personas habilitadas podrán guardar las copias locales estrictamente necesarias, leer el código del cliente, abrir la demostración, ejecutar las pruebas, configurar variables de entorno y consultar los endpoints de demostración expresamente habilitados. Podrán comunicar sus conclusiones internamente a los evaluadores autorizados sin reproducir el material.
 
 ## Límites
 

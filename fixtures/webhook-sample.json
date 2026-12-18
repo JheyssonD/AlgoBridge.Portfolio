@@ -1,0 +1,28 @@
+{
+  "scenario": "webhook-signature",
+  "request": {
+    "method": "POST",
+    "path": "/webhooks/algobridge",
+    "headers": {
+      "content-type": "application/json",
+      "webhook-id": "evt_01JF7Q2M8X4C9D3B6N5K0T1R2S",
+      "webhook-timestamp": "1797003912",
+      "webhook-key-id": "demo-2026-12",
+      "webhook-signature": "v1=f9723c4d774b523b344604786f6df7f4f62eea409e3c2d11b74551fdf1d4542a"
+    },
+    "rawBody": "{\"type\":\"confirmed\",\"eventId\":\"evt_01JF7Q2M8X4C9D3B6N5K0T1R2S\",\"tenantId\":\"demo\",\"network\":\"localnet\",\"operationId\":\"7a1e4c2b-9f3d-4b6a-8c5e-2d1f0a9b8c7d\",\"txIds\":[\"7RESRMIWIBIYURV3YQP3KFNRU65S7CZYBKCHJAVUWEEYIMRMAUGQ\",\"VFNBO4LR326TMOBAMVNP6ERQF4EZSTIRCRVJTXTW5LK6JTXYJNIQ\"],\"confirmedRound\":\"16\"}"
+  },
+  "response": {
+    "status": 204,
+    "headers": {}
+  },
+  "receiver": {
+    "tenantId": "demo",
+    "toleranceSeconds": 300
+  },
+  "demoOnly": {
+    "label": "demo-only — clave simétrica ficticia, sin validez en ninguna instancia",
+    "keyId": "demo-2026-12",
+    "keyHex": "ccf08a336f4fc77d32ac32014b91495f58304af289f98a2b5d3281f784476981"
+  }
+}

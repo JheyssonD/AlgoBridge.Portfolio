@@ -1,0 +1,39 @@
+{
+  "scenario": "idempotency-guard",
+  "openapi": {
+    "path": "/api/v1/bridge/transactions/swap",
+    "method": "post"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/bridge/transactions/swap",
+    "headers": {
+      "content-type": "application/json",
+      "x-api-key": "<credencial temporal de evaluación>",
+      "x-algorand-network": "localnet",
+      "idempotency-key": "3f2b8c1e-6d4a-4f7b-9a2e-5c8d1b0e7f43"
+    },
+    "body": {
+      "senderAddress": "IDED42UPINHNV67AJCEHWPLKISEOCYCDCZJNWYMV37IOJNNHZQLYQDCDRU",
+      "assetInId": 0,
+      "assetOutId": 1003,
+      "amountIn": 2500,
+      "slippageTolerance": 0.01
+    }
+  },
+  "response": {
+    "status": 409,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "x-correlation-id": "5e0b9a7c-3d2f-4a18-b6c4-e9f1d3a5b702",
+      "cache-control": "private, no-store"
+    },
+    "body": {
+      "timestamp": "2026-12-11T15:42:09.904Z",
+      "traceId": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01",
+      "requestId": "req-2m",
+      "code": "IDEMPOTENCY_CONFLICT",
+      "message": "Idempotency key reused with different payload"
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "scenario": "dry-run-fail-fast",
+  "openapi": {
+    "path": "/api/v1/bridge/transactions/swap",
+    "method": "post"
+  },
+  "request": {
+    "method": "POST",
+    "path": "/api/v1/bridge/transactions/swap",
+    "headers": {
+      "content-type": "application/json",
+      "x-api-key": "<credencial temporal de evaluación>",
+      "x-algorand-network": "localnet",
+      "idempotency-key": "b8e4d2a6-0c1f-4e3b-a5d7-9f2c6e8b1a04"
+    },
+    "body": {
+      "senderAddress": "IDED42UPINHNV67AJCEHWPLKISEOCYCDCZJNWYMV37IOJNNHZQLYQDCDRU",
+      "assetInId": 0,
+      "assetOutId": 1003,
+      "amountIn": 900000000000,
+      "slippageTolerance": 0.01
+    }
+  },
+  "response": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "x-correlation-id": "c41f7e2a-58b9-4d06-9e3a-71b2d4f6a8c0",
+      "cache-control": "private, no-store"
+    },
+    "body": {
+      "timestamp": "2026-12-11T15:42:07.318Z",
+      "traceId": "00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01",
+      "requestId": "req-2k",
+      "code": "SIMULATION_FAILED",
+      "message": "Transaction simulation failed",
+      "details": "transaction VFNBO4LR326TMOBAMVNP6ERQF4EZSTIRCRVJTXTW5LK6JTXYJNIQ: logic eval error: assert failed pc=214. Details: app=1002, pc=214, opcodes=frame_dig -2; btoi; <=; assert"
+    }
+  }
+}

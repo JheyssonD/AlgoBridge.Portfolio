@@ -4,7 +4,9 @@
 
 **Kit de evaluación y portafolio técnico.** Consulte la [licencia de evaluación limitada](LICENSE.md). El servidor privado (`AlgoBridge`) y el núcleo de negocio (`AlgoBridge.Core.Business`) se mantienen en repositorios privados; este repositorio expone el contrato OpenAPI, la demostración navegable, el cliente verificador de caja negra y el receptor HMAC-SHA256 de webhooks.
 
-Abra [la demostración interactiva](demo.html) en un navegador (o directamente en GitHub Pages) para recorrer ocho vistas de resultados verificados en LocalNet y pruebas aisladas de resiliencia y receptor HTTPS. Use las flechas o **Reproducir**. No se consultan servicios externos desde la demostración.
+Abra [la consola de evaluación](demo.html) desde GitHub Pages o un servidor estático local (`npx serve .`). Sobre las respuestas capturadas en LocalNet (`fixtures/`), el navegador valida el esquema de `openapi.json`, la trazabilidad de errores, la ausencia de material de firma, la atomicidad y el límite de comisiones del grupo sin firmar, la detección temprana de fallos de simulación y el conflicto de idempotencia. También verifica firmas HMAC-SHA256 de webhooks con una clave ficticia `demo-only` y calcula el SHA-256 de cada fixture para compararlo con `fixtures/SHA256SUMS`. El navegador usa `crypto.subtle` para las firmas y huellas. En modo local solo solicita los archivos estáticos. El panel de invariantes reproduce la captura original. El verificador interactivo también aplica la ventana temporal de ±300 segundos. Use «Re-firmar» para simular una entrega reciente. La deduplicación persistente corresponde al receptor. El resultado de la sesión puede exportarse en JSON.
+
+El conector a una instancia real está desactivado por defecto. Solo acepta HTTPS o `localhost`, requiere que la instancia permita CORS desde el origen de la consola y no conserva la credencial temporal.
 
 ## Pruebas contra una instancia
 

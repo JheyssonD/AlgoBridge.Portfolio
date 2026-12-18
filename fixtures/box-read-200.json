@@ -1,0 +1,27 @@
+{
+  "scenario": "box-storage-read",
+  "openapi": {
+    "path": "/api/v1/bridge/state/box/{appId}/{boxName}",
+    "method": "get"
+  },
+  "request": {
+    "method": "GET",
+    "path": "/api/v1/bridge/state/box/1002/last?encoding=utf8",
+    "headers": {
+      "x-api-key": "<credencial temporal de evaluación>"
+    }
+  },
+  "response": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json; charset=utf-8",
+      "x-correlation-id": "a2c4e6f8-0b1d-4f3a-9c5e-7d9f1b3c5e70",
+      "cache-control": "private, no-store"
+    },
+    "body": {
+      "appId": 1002,
+      "boxName": "last",
+      "value": "AAAAAAAAA+g="
+    }
+  }
+}
