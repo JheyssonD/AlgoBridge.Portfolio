@@ -40,9 +40,12 @@
             "name": "Idempotency-Key",
             "required": false,
             "in": "header",
-            "description": "Perfil B",
+            "description": "Clave opcional. Se valida en ambos perfiles. Solo B reutiliza el despliegue.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "\\S"
             }
           }
         ],
@@ -106,7 +109,7 @@
             }
           },
           "400": {
-            "description": "Solicitud inválida",
+            "description": "Solicitud inválida o simulación rechazada (SIMULATION_FAILED)",
             "content": {
               "application/json": {
                 "schema": {
@@ -154,6 +157,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Nodo no disponible o respuesta de simulación inválida (NODE_UNAVAILABLE)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "security": [
@@ -174,9 +187,12 @@
             "name": "Idempotency-Key",
             "required": false,
             "in": "header",
-            "description": "UUIDv4 para prevenir duplicación",
+            "description": "Clave opcional. Reutilización en memoria en A y persistente en B.",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128,
+              "pattern": "\\S"
             }
           },
           {
@@ -304,7 +320,7 @@
             }
           },
           "400": {
-            "description": "Solicitud inválida",
+            "description": "Solicitud inválida o simulación rechazada (SIMULATION_FAILED)",
             "content": {
               "application/json": {
                 "schema": {
@@ -345,6 +361,16 @@
           },
           "429": {
             "description": "Cuota agotada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Nodo no disponible o respuesta de simulación inválida (NODE_UNAVAILABLE)",
             "content": {
               "application/json": {
                 "schema": {

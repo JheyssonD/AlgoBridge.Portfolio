@@ -14,10 +14,10 @@ const WEBHOOK_TYPES = ['confirmed', 'expired', 'balance.low', 'balance.recovered
 const FORBIDDEN_KEYS = new Set(['mnemonic', 'privatekey', 'signedtxn', 'signedtxns', 'signedtransactions', 'sk', 'secretkey', 'seed']);
 const SIGNATURE_KEYS = ['sig', 'msig', 'lsig'];
 const ISO_UTC = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/;
-const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
 const BASE64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
 
-// Error envelope emitted by the API exception filter (no schema in openapi.json for 4xx bodies).
+// Fallback for responses without an explicit error schema.
 const ERROR_SCHEMA = {
   type: 'object',
   required: ['timestamp', 'traceId', 'requestId', 'code', 'message'],
@@ -330,7 +330,7 @@ async function idempotencyChecks(exchange) {
   const refKey = reference?.headers?.['idempotency-key'];
   const [a, b] = await Promise.all([sha256Hex(JSON.stringify(exchange.request.body)), sha256Hex(JSON.stringify(reference?.body))]);
   return [
-    check('idem-uuid', 'Idempotency-Key es UUIDv4', UUID_V4.test(key ?? ''), key ?? 'ausente'),
+    check('idem-key', 'Idempotency-Key válida (1 a 128 caracteres)', typeof key === 'string' && key.length <= 128 && key.trim().length > 0, key ?? 'ausente'),
     check('idem-conflict', 'Misma Idempotency-Key que el swap previo con payload distinto', key && key === refKey && a !== b,
       `payloadHash ${a.slice(0, 12)}… ≠ ${b.slice(0, 12)}…`),
   ];

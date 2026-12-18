@@ -38,6 +38,10 @@ La respuesta conserva los bytes de la caja en Base64. La red de prueba utiliza u
 
 ## Seguimiento desde el cliente
 
+En swap y deploy, `Idempotency-Key` es opcional. Si se incluye, debe tener entre 1 y 128 caracteres y contener al menos un carácter distinto de espacio en blanco. No se exige UUID. En el perfil A, swap reutiliza la respuesta en memoria mientras esté disponible en la instancia. Deploy valida la clave sin guardar la respuesta.
+
+Una simulación rechazada devuelve HTTP 400 con `SIMULATION_FAILED`. Si el nodo no está disponible o su respuesta de simulación es inválida, la API devuelve HTTP 503 con `NODE_UNAVAILABLE`. El servidor limita la espera y solo reintenta lecturas transitorias. En swap, `simulationSummary.budgetConsumed` indica el consumo AVM informado por el nodo. También puede ser cero cuando no hay datos. La telemetría operativa queda fuera del contrato público.
+
 En el perfil B, las preparaciones de contrato y swap incluyen operationId y txIds. Use Idempotency-Key para recuperar la misma preparación al repetir la solicitud. Si cambia el contenido, use otra clave. La API devuelve 409 si la misma clave identifica un contenido distinto.
 
 Después de firmar y transmitir fuera de la API, comunique un identificador esperado mediante `POST /api/v1/bridge/operations/{id}/track` con el cuerpo `{"txId":"<identificador esperado>"}`. Consulte después `GET /api/v1/bridge/operations/{id}` con su credencial. Un estado SUBMITTED todavía requiere confirmación. Si la red no responde, repita la consulta sin volver a transmitir.
