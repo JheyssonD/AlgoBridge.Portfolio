@@ -1,0 +1,356 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "AlgoBridge",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health/live": {
+      "get": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Liveness Probe",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Readiness Probe",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/bridge/contracts/deploy": {
+      "post": {
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "contractName": {
+                    "type": "string",
+                    "enum": [
+                      "SwapRouter"
+                    ]
+                  },
+                  "senderAddress": {
+                    "type": "string",
+                    "pattern": "^[A-Z2-7]{58}$"
+                  }
+                },
+                "required": [
+                  "senderAddress"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Transacción de creación del contrato compuesta exitosamente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "unsignedTransactions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "El grupo de transacciones de creación de aplicación sin firmar codificado en base64 msgpack."
+                    }
+                  },
+                  "required": [
+                    "unsignedTransactions"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial inválida"
+          },
+          "403": {
+            "description": "Acceso denegado"
+          },
+          "429": {
+            "description": "Cuota agotada"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Componer transacción de creación de contrato SwapRouter ARC-32 (Non-Custodial)",
+        "tags": [
+          "Contracts"
+        ]
+      }
+    },
+    "/api/v1/bridge/transactions/swap": {
+      "post": {
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "required": false,
+            "in": "header",
+            "description": "UUIDv4 para prevenir duplicación",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "X-Algorand-Network",
+            "in": "header",
+            "description": "Red de destino",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "senderAddress": {
+                    "type": "string",
+                    "pattern": "^[A-Z2-7]{58}$"
+                  },
+                  "assetInId": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "ID del activo de entrada (0 para ALGO nativo)."
+                  },
+                  "assetOutId": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 9007199254740991,
+                    "description": "ID del activo esperado como salida."
+                  },
+                  "amountIn": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "exclusiveMinimum": true,
+                    "maximum": 9007199254740991,
+                    "description": "Cantidad a enviar en micro-unidades."
+                  },
+                  "slippageTolerance": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1,
+                    "description": "Tolerancia al deslizamiento (ej. 0.05 para 5%)."
+                  }
+                },
+                "required": [
+                  "senderAddress",
+                  "assetInId",
+                  "assetOutId",
+                  "amountIn",
+                  "slippageTolerance"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "groupId": {
+                      "type": "string"
+                    },
+                    "unsignedTransactions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "simulationSummary": {
+                      "type": "object",
+                      "properties": {
+                        "isSuccess": {
+                          "type": "boolean"
+                        },
+                        "budgetConsumed": {
+                          "type": "number"
+                        },
+                        "appIdsCreated": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        },
+                        "assetIdsCreated": {
+                          "type": "array",
+                          "items": {
+                            "type": "number"
+                          }
+                        }
+                      },
+                      "required": [
+                        "isSuccess",
+                        "budgetConsumed"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "groupId",
+                    "unsignedTransactions",
+                    "simulationSummary"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial inválida"
+          },
+          "403": {
+            "description": "Acceso denegado"
+          },
+          "429": {
+            "description": "Cuota agotada"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Componer un intercambio de activos atómico",
+        "tags": [
+          "Transactions"
+        ]
+      }
+    },
+    "/api/v1/bridge/state/box/{appId}/{boxName}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "appId",
+            "required": true,
+            "in": "path",
+            "description": "ID del Smart Contract",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "boxName",
+            "required": true,
+            "in": "path",
+            "description": "Nombre de la caja",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "encoding",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "base64",
+                "utf8",
+                "hex"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "appId": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "exclusiveMinimum": true,
+                      "maximum": 9007199254740991
+                    },
+                    "boxName": {
+                      "type": "string"
+                    },
+                    "value": {
+                      "type": "string",
+                      "description": "Contenido de la caja en base64."
+                    }
+                  },
+                  "required": [
+                    "appId",
+                    "boxName",
+                    "value"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial inválida"
+          },
+          "403": {
+            "description": "Acceso denegado"
+          },
+          "429": {
+            "description": "Cuota agotada"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "summary": "Leer el Box Storage de un Smart Contract",
+        "tags": [
+          "State"
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKeyAuth": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      }
+    }
+  }
+}
