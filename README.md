@@ -8,6 +8,18 @@ Abra [la consola de evaluación](demo.html) desde GitHub Pages o un servidor est
 
 El conector a una instancia real está desactivado por defecto. Solo acepta HTTPS o `localhost`, requiere que la instancia permita CORS desde el origen de la consola y no conserva la credencial temporal.
 
+## Video de presentación
+
+[![Presentación de AlgoBridge, 2 min 07 s](marketing/product-pitch/AlgoBridge-Product-Pitch.png)](marketing/product-pitch/AlgoBridge-Product-Pitch.mp4)
+
+Presentación del producto de 2 minutos y 7 segundos, con subtítulos en español. Incluye una verificación en vivo de la consola sobre los fixtures de LocalNet.
+
+- [Ver el video](marketing/product-pitch/AlgoBridge-Product-Pitch.mp4)
+- [Subtítulos (.srt)](marketing/product-pitch/AlgoBridge-Product-Pitch.srt)
+- [Versión sin audio](marketing/product-pitch/AlgoBridge-Product-Pitch-noaudio.mp4), para montar otra narración o música.
+- [Pista de música](marketing/product-pitch/AlgoBridge-Product-Pitch-stem-music.wav).
+- [Fuentes de grabación y montaje](marketing/product-pitch/).
+
 ## Pruebas contra una instancia
 
 API de preparación de transacciones de Algorand. El cliente conserva la firma. La aplicación devuelve bytes sin firmar y el resultado de la preparación no acredita confirmación en cadena.
