@@ -1,0 +1,99 @@
+1
+00:00:00,809 --> 00:00:06,189
+Operar sobre Algorand no debería obligarte a custodiar llaves privadas.
+
+2
+00:00:06,239 --> 00:00:11,224
+AlgoBridge prepara, valida y simula operaciones atómicas por API.
+
+3
+00:00:11,274 --> 00:00:18,204
+La firma y los fondos quedan 100 % en manos del cliente.
+
+4
+00:00:18,254 --> 00:00:21,779
+Integrar Algorand en B2B tiene tres frenos:
+
+5
+00:00:21,829 --> 00:00:25,472
+1. El riesgo de custodiar llaves en servidor.
+
+6
+00:00:25,522 --> 00:00:29,908
+2. La complejidad de grupos atómicos, ABI y Box Storage.
+
+7
+00:00:29,958 --> 00:00:35,859
+3. Transacciones que fallan en cadena.
+
+8
+00:00:35,909 --> 00:00:39,622
+AlgoBridge actúa como compositor y observador.
+
+9
+00:00:39,672 --> 00:00:43,792
+Compone el grupo con tope de comisión: ≤ 5000 µALGO.
+
+10
+00:00:43,842 --> 00:00:47,953
+Lo simula en dry-run antes de entregar un solo byte.
+
+11
+00:00:48,003 --> 00:00:52,326
+Si va a fallar: 400 SIMULATION_FAILED, antes de firmar.
+
+12
+00:00:52,376 --> 00:00:58,909
+Si pasa: ATG sin firmar para tu Wallet, HSM o KMS.
+
+13
+00:00:58,959 --> 00:01:02,310
+Cada petición es trazable y auditable.
+
+14
+00:01:02,360 --> 00:01:06,340
+Idempotencia: misma clave, distinto payload → 409.
+
+15
+00:01:06,390 --> 00:01:09,774
+Box Storage y ciclo PREPARED → CONFIRMED.
+
+16
+00:01:09,824 --> 00:01:15,898
+Webhooks HMAC-SHA256 con ventana de ±300 s.
+
+17
+00:01:15,948 --> 00:01:17,941
+Contrato y firmas comprobables en el navegador.
+
+18
+00:01:17,991 --> 00:01:23,123
+Invariantes calculadas desde los bytes sin firmar: PASS.
+
+19
+00:01:23,173 --> 00:01:30,473
+Fail-Fast real: 400 SIMULATION_FAILED.
+
+20
+00:01:30,523 --> 00:01:35,280
+Webhook firmado y fresco: válido.
+
+21
+00:01:35,330 --> 00:01:39,247
+Un byte alterado: firma rechazada.
+
+22
+00:01:39,297 --> 00:01:44,078
+Tu equipo consume REST estándar; Algorand aporta la finalidad.
+
+23
+00:01:44,128 --> 00:01:53,497
+Pagos, Real Estate, ticketing y vesting — sin custodia.
+
+24
+00:01:53,547 --> 00:01:58,336
+Contrato OpenAPI estricto, verificable sin código propietario.
+
+25
+00:01:58,386 --> 00:02:07,714
+Pruébalo: jheyssond.github.io/AlgoBridge.Portfolio
