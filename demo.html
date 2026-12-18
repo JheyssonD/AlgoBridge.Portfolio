@@ -1,0 +1,43 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AlgoBridge · Evidencia LocalNet</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#140d2d;color:#faf8ff;font-family:'Segoe UI',sans-serif}
+main{margin:auto;min-height:100vh;display:flex;flex-direction:column;justify-content:space-between;padding:5vh 6vw;background:radial-gradient(ellipse at 95% 15%,#6835bc,transparent 59%),linear-gradient(115deg,#140d2d,#2b1158);position:relative;overflow:hidden}
+header,footer,nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,footer{font-size:clamp(16px,1.65vw,32px)}header b{font-size:1.45em;letter-spacing:-.04em}small,#tag,pre,label{font:500 clamp(13px,1.25vw,25px) Consolas,monospace;letter-spacing:.04em}
+small,#tag{color:#71f6d1}#tag{letter-spacing:.12em}h1{font-size:clamp(38px,5vw,95px);letter-spacing:-.045em;line-height:1.05;margin:1.2vw 0}
+p{font-size:clamp(19px,2.12vw,42px);line-height:1.38;color:#e3d9ff;max-width:78vw;margin:0}
+aside{border-radius:16px;background:#100a21e8;border:1px solid #b999fa59;padding:2vw 2.6vw;box-shadow:0 18px 30px #10052638}
+label{color:#c6a6fa}pre{font-size:clamp(13px,1.67vw,32px);line-height:1.6;letter-spacing:0;white-space:pre-wrap;overflow-wrap:anywhere;margin:1vw 0 0;color:#f2eeff}
+button{font:inherit;color:white;background:#ffffff12;border:1px solid #ffffff66;border-radius:10px;padding:6px 16px;cursor:pointer}
+button:hover{background:#774ab7}#dots{display:flex;gap:5px}i{display:block;width:3.1vw;height:5px;background:#ffffff36;border-radius:4px}i.on{background:#70f8d1}
+section,aside{margin:2vh 0}svg{vertical-align:middle;margin-right:10px}body.print nav{display:none}body.print main{height:100vh}
+@media(max-width:680px){header,footer{flex-wrap:wrap}pre{font-size:14px}aside{padding:18px}p{max-width:100%}main{padding:24px 5vw}small{font-size:11px}}
+</style>
+<main>
+<header><b><svg width="36" height="36" viewBox="0 0 40 40" fill="none" stroke-width="5"><path stroke="#86ffe1" d="M3 33L19 5l8 14"/><path stroke="white" d="M13 33l9-16 10 16"/></svg>AlgoBridge</b><small>ALGORAND &nbsp; / &nbsp; LOCALNET</small></header>
+<section aria-live="polite"><div id="tag"></div><h1></h1><p></p></section>
+<aside><label>↳ &nbsp; SALIDA DE PRUEBA &nbsp; / &nbsp; EXTRACTO</label><pre></pre></aside>
+<footer><strong>Jheysson Diaz</strong><div id="dots"></div><nav><button id="prev" aria-label="Anterior">←</button><button id="play">Reproducir</button><button id="next" aria-label="Siguiente">→</button></nav><small id="count"></small></footer></main>
+<script>
+const pages=[["01   /   CONTRATO","Firma fuera del servidor","AlgoBridge prepara operaciones de Algorand. En esta prueba, el cliente firma la creación del contrato y comprueba la ronda de confirmación.","deploy 1002n 8n\ntracked deploy CONFIRMED 8"],["02   /   SIMULACIÓN","Un fallo antes de firmar","La simulación detecta que el importe supera el saldo disponible. La API responde con un error y el cliente descarta la solicitud.","SIMULATION   HTTP 400   overspend rejected"],["03   /   PREPARACIÓN","Dos transacciones, un grupo","Con un importe válido, el cliente recibe el pago y la llamada al contrato sin firmar. Verifica el destino, el grupo, la red y las comisiones.","PREPARED     HTTP 200   unsigned group = 2"],["04   /   FIRMA EXTERNA","El cliente autoriza el envío","La cuenta efímera de LocalNet firma el grupo y lo transmite a Algod. El servidor consulta el resultado usando el identificador de la transacción.","SIGNED       client     group submitted to Algod\ntracked swap CONFIRMED 16"],["05   /   INDEXER","Resultado verificado","El cliente recibe 1.000 unidades del activo de prueba. Indexer confirma la misma ronda y la lectura de estado se conserva tras reiniciar la API.","swap 16n user fees 2000n ASA received 1000\nindexed VD6IQKVEKG5WD44QS6EF3VM3BH55NX2XH24ZIXGXMUVAE6YXQNVA\nPASS api/v1/bridge/state/box/1002/last?encoding=utf8 AAAAAAAAA+g="],["06   /   SALDO DISPONIBLE","Una alerta tras el reinicio","Dos procesos leen el saldo de la misma cuenta en LocalNet. El estado persistido evita enviar una segunda alerta de saldo bajo.","PASS LocalNet balance register 3693000 round 21 one alert\nPASS LocalNet balance restart 3693000 round 21 one alert"],["07   /   FALLO SIMULADO","Sin respuesta del nodo","En una prueba aislada, el nodo deja de responder. El monitor conserva el último saldo conocido en microALGO y marca la lectura como desconocida.","RPC ERROR    unknown    last available = 999999"],["08   /   RECEPTOR HTTPS","Recuperación verificada","Una secuencia controlada cruza dos veces el umbral y se recupera una vez. El receptor verifica las firmas y procesa cada aviso sin duplicarlo.","WEBHOOK      balance.low = 2  balance.recovered = 1\nPASS balances A/B, unknown, duplicate round, low/recovered/low, suspended, 26 watches peak=4"]];
+const $=s=>document.querySelector(s);
+const params=new URLSearchParams(location.search);
+if(params.has('print'))document.body.className='print';
+let index=Number(params.get('step'))||0,timer;
+function show(n){
+ index=Math.max(0,Math.min(pages.length-1,n));
+ const [tag,title,body,output]=pages[index];
+ $('#tag').textContent=tag;
+ $('h1').textContent=title;
+ $('p').textContent=body;
+ $('pre').textContent=output;
+ $('#count').textContent='0'+(index+1)+' / 0'+pages.length;
+ $('#dots').replaceChildren(...pages.map((_,i)=>{const dot=document.createElement('i');if(i<=index)dot.className='on';return dot}));
+}
+function pause(){clearInterval(timer);timer=null;$('#play').textContent='Reproducir'}
+$('#prev').onclick=()=>{pause();show(index-1)};
+$('#next').onclick=()=>{pause();show(index+1)};
+$('#play').onclick=()=>{if(timer)return pause();if(index===pages.length-1)show(0);$('#play').textContent='Pausa';timer=setInterval(()=>index===pages.length-1?pause():show(index+1),9000)};
+document.onkeydown=e=>{if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click()};
+show(index);
+</script></html>

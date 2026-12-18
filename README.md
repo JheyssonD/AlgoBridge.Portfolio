@@ -1,5 +1,9 @@
 # AlgoBridge · Evaluación desde el cliente
 
+Abra [la demostración interactiva](demo.html) en un navegador para recorrer ocho capturas de resultados sin conexión. Use las flechas o Reproducir. Los datos provienen de LocalNet y las dos últimas vistas muestran pruebas con un nodo simulado y receptor HTTPS. No se consultan servicios externos desde la demostración.
+
+## Pruebas contra una instancia
+
 API de preparación de transacciones de Algorand. El cliente conserva la firma. La aplicación devuelve bytes sin firmar y el resultado de la preparación no acredita confirmación en cadena.
 
 El contrato [OpenAPI](openapi.json) describe cinco rutas del perfil básico y dos rutas de seguimiento del perfil B. La prueba requiere Node.js 26 y una instancia de demostración proporcionada por el operador. No incluye un servidor ni credenciales. Defina BRIDGE_URL con la URL de la instancia de confianza y ejecute:
