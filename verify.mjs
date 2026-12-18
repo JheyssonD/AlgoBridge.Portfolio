@@ -34,3 +34,19 @@ if (process.env.BRIDGE_DEMO_KEY) {
   console.log('La petición autenticada sin remitente devuelve 400 y un ID de correlación');
 }
 
+
+if (process.env.BRIDGE_OPERATION_ID) {
+  assert.ok(process.env.BRIDGE_DEMO_KEY);
+  const id = process.env.BRIDGE_OPERATION_ID;
+  assert.match(id, /^[0-9a-f-]{36}$/i);
+  const r = await request('/api/v1/bridge/operations/' + id, {
+    headers: { 'x-api-key': process.env.BRIDGE_DEMO_KEY },
+  });
+  assert.equal(r.status, 200);
+  const operation = await r.json();
+  assert.equal(operation.operationId, id);
+  assert.ok(['PREPARED', 'SUBMITTED', 'CONFIRMED', 'EXPIRED', 'FAILED'].includes(operation.status));
+  assert.ok(operation.txIds.length > 0);
+  if (operation.status === 'CONFIRMED') assert.match(operation.confirmedRound, /^\d+$/);
+  console.log('Seguimiento', operation.action, operation.status);
+}

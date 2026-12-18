@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "AlgoBridge",
-    "version": "1.0.0"
+    "version": "1.1.0"
   },
   "paths": {
     "/health/live": {
@@ -35,7 +35,17 @@
     },
     "/api/v1/bridge/contracts/deploy": {
       "post": {
-        "parameters": [],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "required": false,
+            "in": "header",
+            "description": "Perfil B",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "required": true,
           "content": {
@@ -70,6 +80,15 @@
                 "schema": {
                   "type": "object",
                   "properties": {
+                    "operationId": {
+                      "type": "string"
+                    },
+                    "txIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "unsignedTransactions": {
                       "type": "array",
                       "items": {
@@ -86,11 +105,17 @@
               }
             }
           },
+          "400": {
+            "description": "Solicitud inválida"
+          },
           "401": {
             "description": "Credencial inválida"
           },
           "403": {
             "description": "Acceso denegado"
+          },
+          "409": {
+            "description": "Conflicto con la operación existente"
           },
           "429": {
             "description": "Cuota agotada"
@@ -189,6 +214,15 @@
                     "groupId": {
                       "type": "string"
                     },
+                    "operationId": {
+                      "type": "string"
+                    },
+                    "txIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
                     "unsignedTransactions": {
                       "type": "array",
                       "items": {
@@ -234,11 +268,17 @@
               }
             }
           },
+          "400": {
+            "description": "Solicitud inválida"
+          },
           "401": {
             "description": "Credencial inválida"
           },
           "403": {
             "description": "Acceso denegado"
+          },
+          "409": {
+            "description": "Conflicto con la operación existente"
           },
           "429": {
             "description": "Cuota agotada"
@@ -341,6 +381,218 @@
         "tags": [
           "State"
         ]
+      }
+    },
+    "/api/v1/bridge/operations/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estado observado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "operationId",
+                    "network",
+                    "status",
+                    "action",
+                    "txIds"
+                  ],
+                  "properties": {
+                    "operationId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "network": {
+                      "type": "string",
+                      "enum": [
+                        "localnet",
+                        "testnet"
+                      ]
+                    },
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "swap",
+                        "deploy"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PREPARED",
+                        "SUBMITTED",
+                        "CONFIRMED",
+                        "FAILED",
+                        "EXPIRED"
+                      ]
+                    },
+                    "confirmedRound": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$"
+                    },
+                    "txIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Credencial inválida"
+          },
+          "403": {
+            "description": "Acceso denegado"
+          },
+          "404": {
+            "description": "Operación no disponible"
+          },
+          "429": {
+            "description": "Cuota agotada"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "tags": [
+          "Operations"
+        ],
+        "summary": "Consultar el estado de una operación en el perfil B"
+      }
+    },
+    "/api/v1/bridge/operations/{id}/track": {
+      "post": {
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "txId"
+                ],
+                "properties": {
+                  "txId": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Estado observado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "operationId",
+                    "network",
+                    "status",
+                    "action",
+                    "txIds"
+                  ],
+                  "properties": {
+                    "operationId": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "network": {
+                      "type": "string",
+                      "enum": [
+                        "localnet",
+                        "testnet"
+                      ]
+                    },
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "swap",
+                        "deploy"
+                      ]
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "PREPARED",
+                        "SUBMITTED",
+                        "CONFIRMED",
+                        "FAILED",
+                        "EXPIRED"
+                      ]
+                    },
+                    "confirmedRound": {
+                      "type": "string",
+                      "pattern": "^[0-9]+$"
+                    },
+                    "txIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Solicitud inválida"
+          },
+          "401": {
+            "description": "Credencial inválida"
+          },
+          "403": {
+            "description": "Acceso denegado"
+          },
+          "404": {
+            "description": "Operación no disponible"
+          },
+          "409": {
+            "description": "Conflicto con la operación existente"
+          },
+          "429": {
+            "description": "Cuota agotada"
+          }
+        },
+        "security": [
+          {
+            "ApiKeyAuth": []
+          }
+        ],
+        "tags": [
+          "Operations"
+        ],
+        "summary": "Registrar el envío externo en el perfil B"
       }
     }
   },
