@@ -1,5 +1,7 @@
 # AlgoBridge · Evaluación desde el cliente
 
+**Evaluación privada.** Consulte la [licencia de evaluación limitada](LICENSE.md). Se requiere autorización escrita previa. No redistribuya este kit.
+
 Abra [la demostración interactiva](demo.html) en un navegador para recorrer ocho capturas de resultados sin conexión. Use las flechas o Reproducir. Los datos provienen de LocalNet y las dos últimas vistas muestran pruebas con un nodo simulado y receptor HTTPS. No se consultan servicios externos desde la demostración.
 
 ## Pruebas contra una instancia
