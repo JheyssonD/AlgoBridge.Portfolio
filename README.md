@@ -28,6 +28,12 @@ En LocalNet, k6 completó 144 solicitudes con un usuario virtual y dos perfiles.
 
 Se verificó la captura de métricas protegidas con Prometheus y Grafana y la correlación de reintentos con OpenTelemetry. Estas mediciones locales describen pruebas sintéticas. La consola muestra un resumen estático y no consulta servicios de monitorización.
 
+## Redes y alcance del contrato
+
+La consola reproduce capturas sintéticas de LocalNet. El despliegue de demostración requiere esa red. En TestNet el intercambio admite ALGO y el ASA 10458941 en ambos sentidos. El importe se expresa en unidades base y la tolerancia debe ser mayor o igual que cero y menor que uno. Un par no admitido devuelve `422 UNSUPPORTED_ASSET`. MainNet está bloqueada, incluso si el esquema de respuesta contempla ese nombre de red.
+
+El contrato de consumo cubre siete rutas. Las funciones de administración y observabilidad quedan fuera del kit. Una simulación correcta no acredita una transacción confirmada. El cliente conserva el control de la firma y del envío.
+
 ## Pruebas contra una instancia
 
 API de preparación de transacciones de Algorand. El cliente conserva la firma. La aplicación devuelve bytes sin firmar y el resultado de la preparación no acredita confirmación en cadena.

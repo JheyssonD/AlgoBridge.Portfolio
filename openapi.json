@@ -2,7 +2,8 @@
   "openapi": "3.0.0",
   "info": {
     "title": "AlgoBridge",
-    "version": "1.1.0"
+    "version": "1.1.0",
+    "description": "La API prepara grupos sin firmar. El cliente firma y transmite. LocalNet admite la demostración y TestNet admite el intercambio descrito. MainNet está bloqueada."
   },
   "paths": {
     "/health/live": {
@@ -25,6 +26,16 @@
         "responses": {
           "200": {
             "description": ""
+          },
+          "503": {
+            "description": "NODE_UNAVAILABLE cuando una dependencia requerida no está disponible.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
           }
         },
         "summary": "Readiness Probe",
@@ -177,7 +188,8 @@
         "summary": "Componer transacción de creación de contrato SwapRouter ARC-32 (Non-Custodial)",
         "tags": [
           "Contracts"
-        ]
+        ],
+        "description": "El despliegue de demostración requiere LocalNet."
       }
     },
     "/api/v1/bridge/transactions/swap": {
@@ -359,6 +371,16 @@
               }
             }
           },
+          "422": {
+            "description": "UNSUPPORTED_ASSET para pares no admitidos en TestNet.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Cuota agotada",
             "content": {
@@ -388,7 +410,8 @@
         "summary": "Componer un intercambio de activos atómico",
         "tags": [
           "Transactions"
-        ]
+        ],
+        "description": "En TestNet se admite ALGO y el ASA 10458941 en ambos sentidos. Enviar el importe en unidades base y una tolerancia mayor o igual que cero y menor que uno."
       }
     },
     "/api/v1/bridge/state/box/{appId}/{boxName}": {
@@ -458,6 +481,16 @@
               }
             }
           },
+          "400": {
+            "description": "Parámetros de caja inválidos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "401": {
             "description": "Credencial inválida",
             "content": {
@@ -478,8 +511,28 @@
               }
             }
           },
+          "404": {
+            "description": "BOX_NOT_FOUND cuando no existe la caja solicitada.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Cuota agotada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Consulta de caja no disponible.",
             "content": {
               "application/json": {
                 "schema": {
