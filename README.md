@@ -28,6 +28,20 @@ En LocalNet, k6 completó 144 solicitudes con un usuario virtual y dos perfiles.
 
 Se verificó la captura de métricas protegidas con Prometheus y Grafana y la correlación de reintentos con OpenTelemetry. Estas mediciones locales describen pruebas sintéticas. La consola muestra un resumen estático y no consulta servicios de monitorización.
 
+## Retos de diseño y decisiones de integración
+
+### ¿Qué significa que una operación haya tenido éxito?
+
+Durante el análisis surgió una ambigüedad entre preparar una operación, confirmarla en cadena y notificarla. Una respuesta de preparación correcta devuelve bytes sin firmar. El cliente revisa las rondas de validez, firma y transmite. El seguimiento permite comprobar la confirmación y la entrega del aviso puede ocurrir después. Esta separación mantiene la firma bajo control del cliente y exige que su aplicación gestione cada estado.
+
+### ¿Qué ocurre si se pierde la respuesta de un webhook?
+
+El receptor puede haber aplicado el efecto antes de que el emisor reciba la respuesta. Reintentar ayuda a recuperar fallos temporales, pero una misma notificación puede llegar varias veces. La integración debe verificar cada firma y guardar el efecto una sola vez por organización y evento. Consulte la [guía de recepción](#recepción-de-webhooks).
+
+### ¿Cómo interpretar las mediciones?
+
+Reutilizar una preparación redujo la latencia mediana en ambos perfiles. En el perfil B, el percentil 95 de reutilización alcanzó 33,17 ms frente a 25,07 ms para una preparación nueva. Con 12 muestras por escenario, esa variación merece más mediciones antes de prometer un tiempo máximo. La reutilización tampoco renueva las rondas de validez del grupo.
+
 ## Redes y alcance del contrato
 
 La consola reproduce capturas sintéticas de LocalNet. El despliegue de demostración requiere esa red. En TestNet el intercambio admite ALGO y el ASA 10458941 en ambos sentidos. El importe se expresa en unidades base y la tolerancia debe ser mayor o igual que cero y menor que uno. Un par no admitido devuelve `422 UNSUPPORTED_ASSET`. MainNet está bloqueada, incluso si el esquema de respuesta contempla ese nombre de red.
