@@ -178,6 +178,26 @@ BRIDGE_URL=https://&lt;instancia-autorizada&gt; node verify.mjs
 cd fixtures &amp;&amp; sha256sum -c SHA256SUMS</pre>
       </div>
     </section>
+    <section class="card" id="resiliencia" aria-labelledby="resilience-title">
+      <div class="section-head">
+        <span class="eyebrow">Fase 6</span>
+        <h2 id="resilience-title">Rendimiento y recuperación</h2>
+        <span class="summary muted">18 dic 2026 · Ensayos locales</span>
+      </div>
+      <dl class="kv">
+        <dt>k6 · 144 solicitudes</dt>
+        <dd>114 éxitos, 24 conflictos de idempotencia y 6 rechazos de cuota previstos.</dd>
+        <dt>Preparación de swap</dt>
+        <dd>Mediana de 6,55 ms en el perfil A y 13,77 ms en el perfil B.</dd>
+        <dt>Reutilización</dt>
+        <dd>Mediana de 1,25 ms en A y 5,00 ms en B. Los bytes sin firma se conservaron.</dd>
+        <dt>Recuperación</dt>
+        <dd>Medianas de 1,72 s para Redis, 2,22 s para MongoDB y 1,93 s para el receptor HTTPS.</dd>
+        <dt>Integridad</dt>
+        <dd>9 interrupciones, 9 efectos únicos y ningún evento perdido al finalizar las pruebas.</dd>
+      </dl>
+      <p class="muted">Resumen estático de pruebas sintéticas. La carga en LocalNet usó un usuario virtual y 12 muestras por perfil para cada mediana de latencia. La recuperación se midió en tres ensayos por dependencia con almacenamiento conservado. Estos resultados no establecen garantías de producción.</p>
+    </section>
   </main>
 
   <footer class="footer">

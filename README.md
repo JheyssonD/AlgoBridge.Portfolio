@@ -20,6 +20,14 @@ Presentación del producto de 2 minutos y 7 segundos, con subtítulos en españo
 - [Pista de música](marketing/product-pitch/AlgoBridge-Product-Pitch-stem-music.wav).
 - [Fuentes de grabación y montaje](marketing/product-pitch/).
 
+## Rendimiento y recuperación ante fallos
+
+[Consultar los resultados de la Fase 6 en la consola](https://jheyssond.github.io/AlgoBridge.Portfolio/demo.html#resiliencia).
+
+En LocalNet, k6 completó 144 solicitudes con un usuario virtual y dos perfiles. Las 114 solicitudes válidas devolvieron el resultado esperado. Las otras 30 comprobaron conflictos de idempotencia y límites de cuota. En un ensayo independiente, nueve interrupciones controladas de Redis, MongoDB y el receptor HTTPS produjeron nueve efectos únicos, sin pérdidas ni duplicados observados.
+
+Se verificó la captura de métricas protegidas con Prometheus y Grafana y la correlación de reintentos con OpenTelemetry. Estas mediciones locales describen pruebas sintéticas. La consola muestra un resumen estático y no consulta servicios de monitorización.
+
 ## Pruebas contra una instancia
 
 API de preparación de transacciones de Algorand. El cliente conserva la firma. La aplicación devuelve bytes sin firmar y el resultado de la preparación no acredita confirmación en cadena.
